@@ -135,7 +135,7 @@ section.wrap,#spirits{padding-top:36px}.product{aspect-ratio:1.65}#wax{margin-to
 #vision .portrait img{width:100%;height:auto}
 .eyes{position:absolute;inset:0}
 .eyes span{position:absolute;transform:translate(-50%,-50%);width:13%;aspect-ratio:1;background:radial-gradient(#fff9ce 1%,rgba(var(--tone),.72) 12%,transparent 68%);opacity:.24}
-#vision[data-scene="2"] .eyes span+span{display:none}
+#vision[data-scene="2"] .eyes span+span{width:5.2%;aspect-ratio:.86;background:radial-gradient(ellipse,#fff5c8bb 4%,rgba(var(--tone),.48) 18%,transparent 66%)}
 .role{font-size:clamp(10px,1.4vh,13px);letter-spacing:.23em;text-transform:uppercase;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:15px}
 .role:before,.role:after{content:'';width:min(9vw,67px);height:1px;background:linear-gradient(90deg,transparent,currentColor)}
 .role:after{transform:rotate(180deg)}
@@ -239,7 +239,7 @@ d.onclick=e=>{if(e.target===d)d.close()};
  const cast=[
    ['Хранительница порога','Прежде чем открыть дверь, прислушайся. Ты узнаёшь эти шаги?','255,192,103',[[178,163],[249,163]],'50% 42%'],
    ['Вестница сумерек','Дай глазам привыкнуть к темноте. Видишь, сколько звёзд над лесом?','177,212,230',[[168,136],[251,136]],'50% 6%'],
-   ['Проводница по тропам','Там, где кончается дорога, раздвинь ветви. Я оставила тебе след.','255,143,72',[[195,155],[141,153]],'12% 58%']
+   ['Проводница по тропам','Там, где кончается дорога, раздвинь ветви. Я оставила тебе след.','255,143,72',[[195,155],[143.5,149]],'12% 58%']
  ]
  let current=0
  const forest=find('.night')
