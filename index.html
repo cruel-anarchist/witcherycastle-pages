@@ -402,6 +402,22 @@ const posts={"m1030":"😼 Змейка желаний 😼\n\n🤩Свеча с
 const byPost=id=>id==='masterOracle'?id:/^[ms]/.test(String(id))?String(id):'m'+id
 const wordsOf=id=>posts[byPost(id)]
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+// Two channel copies are stored under the matching shop ID only.
+const storedCopy={m1301:'s36',m5364:'s886'}
+// Only compare within the same display group. Never change the published wording.
+function comparisonKey(text){
+ return text.normalize('NFC').replace(/[\s\p{Cf}\uFE0E\uFE0F]+/gu,'')
+}
+function groupPosts(ids){
+ const groups=new Map()
+ for(const k of new Set(ids.map(byPost))){
+  const id=storedCopy[k]||k
+  const key=wordsOf(id)?'text:'+comparisonKey(wordsOf(id)):'id:'+id
+  if(!groups.has(key))groups.set(key,{id,keys:[]})
+  groups.get(key).keys.push(k)
+ }
+ return [...groups.values()]
+}
 let serial=0
 function fullText(id,lines=8){
  const key=byPost(id),body=posts[key]
@@ -419,7 +435,7 @@ function relatedText(id,name){
  if(id==='m4208'&&name==='Тотем')keys=[4798,id]
  if(id==='m2465')keys=[2467,id]
  if(id==='m464')keys=[id,463]
- return keys.map(k=>fullText(k)).join('')
+ return groupPosts(keys).map(({id,keys})=>keys.length>1?linkedText(id,8,keys):fullText(id)).join('')
 }
 function measurePost(p){
  const wrap=p.closest('.verbatim')
@@ -596,11 +612,11 @@ function workResults(){
 }
 function workView(type,i){
  const [id,n,t,d]=collections[type][i],photo=workArt(id,n)
- const artSource=photo&&photo.startsWith('post')&&id.startsWith('s')?link(photo.slice(4),'Источник фото'):''
+ const artSource=id==='m5259'?link('s869','В лавке'):photo&&photo.startsWith('post')&&id.startsWith('s')?link(photo.slice(4),id==='s869'?'В канале':'Источник фото'):''
  const info=type==='aromas'?'Иллюстрация к публикации об ароматах':'Из публикации мастера'
  const extra=id==='m5603'?link(3728,'Что такое алтарь'):id==='s470'?link(5097,'Ламмас'):''
  const media=productImages[id]?mediaReel(productImages[id]):photo?'<figure class="real">'+pic(photo,'Иллюстрация из канала')+'<figcaption>'+info+'</figcaption></figure>':''
- const body='<div><small>'+hallNames[type]+' · '+t+'</small><h2>'+n+'</h2>'+relatedText(id,n)+extras(id,n)+'<div class="author">Архивная публикация · условия и наличие уточняйте у мастера</div>'+link(sourceNumber(id),'Публикация Татьяны')+artSource+extra+'<br>'+order(hallNames[type]+' · '+n)+btn(type,route.prev===hallNames[type]?'Вернуться к подборке →':'Ко всей коллекции →')+'</div>'
+ const body='<div><small>'+hallNames[type]+' · '+t+'</small><h2>'+n+'</h2>'+relatedText(id,n)+extras(id,n)+'<div class="author">Архивная публикация · условия и наличие уточняйте у мастера</div>'+link(sourceNumber(id),['m5259','s869'].includes(id)?(id==='m5259'?'В канале':'В лавке'):'Публикация Татьяны')+artSource+extra+'<br>'+order(hallNames[type]+' · '+n)+btn(type,route.prev===hallNames[type]?'Вернуться к подборке →':'Ко всей коллекции →')+'</div>'
  return '<div class="detail '+(photo?'':'articleOnly')+'">'+media+body+'</div>'
 }
 function previewCard(type,i){
@@ -715,16 +731,9 @@ function changeLand(i){
 }
 function stepLand(delta){changeLand([...V.querySelectorAll('.atlasStrip button')].findIndex(x=>x.getAttribute('aria-pressed')==='true')+delta)}
 document.addEventListener('keydown',e=>{if(D.open&&$('#land')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();stepLand(e.key==='ArrowRight'?1:-1)}})
-// These channel posts repeat the shop text. Store the copy once and retain both URLs.
-const sharedStories={m1301:'s36',m5364:'s886'}
 function worldStories(w){
- const groups=new Map()
- for(const k of new Set([...w.people,...w.sources.map(([id])=>byPost(id))])){
-  const id=sharedStories[k]||k
-  if(!groups.has(id))groups.set(id,[])
-  groups.get(id).push(k)
- }
- return [...groups].map(([id,keys])=>linkedText(id,7,keys)).join('')
+ const ids=[...w.people,...w.sources.map(([id])=>id)]
+ return groupPosts(ids).map(({id,keys})=>linkedText(id,7,keys)).join('')
 }
 function realmPage(i){
  const w=worldData[i],next=(i+1)%worldData.length,prev=(i+worldData.length-1)%worldData.length
